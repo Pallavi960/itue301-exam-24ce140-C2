@@ -76,6 +76,7 @@ h3 { margin-bottom: 0; font-size: 19px; }
 .button:hover { transform: translateY(-1px); }
 .button-primary { color: white; background: var(--teal); }
 .button-primary:hover { background: var(--teal-dark); }
+.button:disabled { cursor: not-allowed; opacity: .65; transform: none; }
 .button-outline { color: #9a4c49; background: white; border-color: #e8c7c4; }
 .full-width { width: 100%; }
 
@@ -92,6 +93,7 @@ label { display: grid; gap: 8px; color: #344f57; font-size: 13px; font-weight: 7
 input:not([type='radio']), select { width: 100%; min-height: 46px; padding: 0 13px; color: var(--ink); border: 1px solid #d9e4e5; border-radius: 8px; outline: none; background: white; }
 input:focus, select:focus { border-color: #61b1b1; box-shadow: 0 0 0 3px rgba(8, 127, 130, .1); }
 .form-note { margin: 18px 0 0; color: #8a999d; font-size: 12px; line-height: 1.5; }
+.form-error { margin: 0; color: #b43e3e; font-size: 13px; line-height: 1.5; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
 .field-wide { grid-column: 1 / -1; }
 .visit-options { display: flex; flex-wrap: wrap; gap: 18px; padding: 0; border: 0; }
@@ -100,6 +102,12 @@ input:focus, select:focus { border-color: #61b1b1; box-shadow: 0 0 0 3px rgba(8,
 .visit-options input { accent-color: var(--teal); }
 .form-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 10px; border-top: 1px solid #edf1f1; }
 .form-footer .muted { margin: 0; font-size: 12px; }
+.payable-fee { margin: 0; color: #1a5156; font-size: 17px; font-weight: 700; }
+.success-message { margin: 0; color: #21804c; font-size: 14px; font-weight: 600; }
+.appointment-filters { display: flex; align-items: flex-end; gap: 16px; margin: 0 0 22px; }
+.appointment-filters label { width: min(220px, 50%); }
+.appointment-list { display: grid; gap: 16px; }
+.page-feedback { margin: 0 0 16px; }
 
 .empty-state { min-height: 235px; display: grid; place-content: center; justify-items: center; padding: 35px; text-align: center; }
 .empty-state p { margin-bottom: 0; color: var(--muted); font-size: 14px; }
@@ -125,6 +133,8 @@ input:focus, select:focus { border-color: #61b1b1; box-shadow: 0 0 0 3px rgba(8,
   .form-grid { grid-template-columns: 1fr; }
   .field-wide { grid-column: auto; }
   .form-footer { align-items: flex-start; flex-direction: column; }
+  .appointment-filters { align-items: stretch; flex-direction: column; }
+  .appointment-filters label { width: 100%; }
   .appointment-details { grid-template-columns: repeat(2, 1fr); }
   .heading-row { align-items: flex-start; flex-direction: column; gap: 0; }
 }

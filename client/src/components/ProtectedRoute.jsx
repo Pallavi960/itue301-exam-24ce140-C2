@@ -1,12 +1,15 @@
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 
-function ProtectedRoute({ children }) {
-  const { token } = useAuth()
-  const location = useLocation()
+function ProtectedRoute({ children, allowedRole }) {
+  const { token, role } = useAuth()
 
   if (!token) {
-    return <Navigate to="/login" replace state={{ from: location }} />
+    return <Navigate to="/" replace />
+  }
+
+  if (allowedRole && role !== allowedRole) {
+    return <Navigate to="/my-appointments" replace />
   }
 
   return children

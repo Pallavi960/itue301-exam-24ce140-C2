@@ -7,13 +7,13 @@ const statusColors = {
 }
 
 function formatDate(date) {
-  const parsedDate = new Date(`${date}T00:00:00`)
+  const parsedDate = new Date(date)
 
   if (Number.isNaN(parsedDate.getTime())) return date
 
-  const day = String(parsedDate.getDate()).padStart(2, '0')
-  const month = String(parsedDate.getMonth() + 1).padStart(2, '0')
-  return `${day}/${month}/${parsedDate.getFullYear()}`
+  const day = String(parsedDate.getUTCDate()).padStart(2, '0')
+  const month = String(parsedDate.getUTCMonth() + 1).padStart(2, '0')
+  return `${day}/${month}/${parsedDate.getUTCFullYear()}`
 }
 
 function AppointmentCard({
@@ -25,6 +25,7 @@ function AppointmentCard({
   status,
   fee,
   onCancel,
+  isCancelling = false,
 }) {
   const statusColor = statusColors[status] || statusColors.cancelled
 
@@ -46,8 +47,8 @@ function AppointmentCard({
         <span><strong>Fee</strong>₹{fee}</span>
       </div>
       {status === 'booked' && (
-        <button className="button button-outline cancel-button" type="button" onClick={() => onCancel(appointmentNo)}>
-          Cancel appointment
+        <button className="button button-outline cancel-button" type="button" disabled={isCancelling} onClick={() => onCancel(appointmentNo)}>
+          {isCancelling ? 'Cancelling...' : 'Cancel appointment'}
         </button>
       )}
     </article>

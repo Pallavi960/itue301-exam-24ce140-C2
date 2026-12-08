@@ -1,25 +1,41 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import apiRequest from '../services/api.js'
 
 function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
   const { login } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation()
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    login({ name: email.split('@')[0], email, role: 'patient' }, 'demo-session-token')
-    navigate(location.state?.from?.pathname || '/book', { replace: true })
+    setError('')
+    setIsLoading(true)
+
+    try {
+      const result = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: { email, password },
+      })
+
+      login(result.user, result.token)
+      navigate('/my-appointments', { replace: true })
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
     <section className="form-card auth-card">
       <p className="eyebrow">WELCOME TO MEDISLOT</p>
       <h1>Log in to your account</h1>
-      <p className="muted">Use the form to preview the patient pages.</p>
+      <p className="muted">Enter your account details to continue.</p>
       <form className="form-stack" onSubmit={handleSubmit}>
         <label>Email address
           <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required />
@@ -27,9 +43,11 @@ function LoginPage() {
         <label>Password
           <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" required />
         </label>
-        <button className="button button-primary full-width" type="submit">Log in</button>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <button className="button button-primary full-width" type="submit" disabled={isLoading}>
+          {isLoading ? 'Logging in…' : 'Log in'}
+        </button>
       </form>
-      <p className="form-note">Demo sign-in is local to this page; it does not contact the backend.</p>
     </section>
   )
 }
