@@ -80,6 +80,37 @@ async function getMyAppointments(req, res, next) {
   }
 }
 
+async function getDoctorAppointments(req, res, next) {
+  try {
+    const doctor = await Doctor.findOne({ userId: req.user.id })
+
+    if (!doctor) {
+      return res.status(404).json({
+        success: false,
+        message: 'Doctor profile is not linked to this account.',
+      })
+    }
+
+    const appointments = await Appointment.find({ doctorId: doctor._id })
+      .sort({ date: 1, timeSlot: 1 })
+      .populate('patientId', 'name phone')
+
+    return res.json({
+      success: true,
+      doctor: {
+        id: doctor._id,
+        name: doctor.name,
+        specialization: doctor.specialization,
+        consultationFee: doctor.consultationFee,
+        isAvailable: doctor.isAvailable,
+      },
+      appointments,
+    })
+  } catch (error) {
+    return next(error)
+  }
+}
+
 async function cancelAppointment(req, res, next) {
   try {
     const appointment = await Appointment.findById(req.params.id)
@@ -113,10 +144,23 @@ async function updateAppointmentStatus(req, res, next) {
       return res.status(400).json({ success: false, message: 'Invalid appointment status.' })
     }
 
+    const doctor = await Doctor.findOne({ userId: req.user.id })
+
+    if (!doctor) {
+      return res.status(404).json({
+        success: false,
+        message: 'Doctor profile is not linked to this account.',
+      })
+    }
+
     const appointment = await Appointment.findById(req.params.id)
 
     if (!appointment) {
       return res.status(404).json({ success: false, message: 'Appointment not found.' })
+    }
+
+    if (appointment.doctorId.toString() !== doctor._id.toString()) {
+      return res.status(403).json({ success: false, message: 'This appointment belongs to another doctor.' })
     }
 
     const currentIndex = appointmentStatuses.indexOf(appointment.status)
@@ -141,6 +185,7 @@ async function updateAppointmentStatus(req, res, next) {
 module.exports = {
   bookAppointment,
   getMyAppointments,
+  getDoctorAppointments,
   cancelAppointment,
   updateAppointmentStatus,
 }

@@ -1,9 +1,25 @@
 const Doctor = require('../models/Doctor')
+const cache = require('../config/cache')
+
+const DOCTORS_CACHE_KEY = 'doctors:all'
 
 async function getDoctors(req, res) {
   try {
+    const cachedDoctors = cache.get(DOCTORS_CACHE_KEY)
+
+    if (cachedDoctors !== undefined) {
+      res.set('X-Cache', 'HIT')
+      return res.json({
+        success: true,
+        doctors: cachedDoctors,
+      })
+    }
+
     const doctors = await Doctor.find()
       .select('name specialization consultationFee isAvailable')
+
+    cache.set(DOCTORS_CACHE_KEY, doctors, 60)
+    res.set('X-Cache', 'MISS')
 
     return res.json({
       success: true,
@@ -19,7 +35,7 @@ async function getDoctors(req, res) {
 
 async function toggleDoctorAvailability(req, res) {
   try {
-    const doctor = await Doctor.findById(req.params.id)
+    const doctor = await Doctor.findOne({ _id: req.params.id, userId: req.user.id })
 
     if (!doctor) {
       return res.status(404).json({
@@ -30,6 +46,7 @@ async function toggleDoctorAvailability(req, res) {
 
     doctor.isAvailable = !doctor.isAvailable
     await doctor.save()
+    cache.del(DOCTORS_CACHE_KEY)
 
     return res.json({
       success: true,

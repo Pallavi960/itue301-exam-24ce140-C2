@@ -1,9 +1,14 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 
 function NavBar() {
   const { user, role, logout } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const requestedSection = new URLSearchParams(location.search).get('section')
+  const doctorSection = ['dashboard', 'appointments', 'profile', 'availability'].includes(requestedSection)
+    ? requestedSection
+    : 'dashboard'
 
   function handleLogout() {
     logout()
@@ -20,7 +25,22 @@ function NavBar() {
         {user && (
           <div className="nav-links">
             {role === 'doctor' ? (
-              <Link to="/doctor">Doctor Panel</Link>
+              <div className="doctor-top-nav" role="group" aria-label="Doctor dashboard navigation">
+                {[
+                  ['dashboard', 'Dashboard'],
+                  ['appointments', 'Appointments'],
+                  ['profile', 'My Profile'],
+                  ['availability', 'Availability'],
+                ].map(([section, label]) => (
+                  <Link
+                    key={section}
+                    className={`doctor-top-link${location.pathname === '/doctor' && doctorSection === section ? ' active' : ''}`}
+                    to={`/doctor?section=${section}`}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
             ) : (
               <>
                 <Link to="/book">Book Appointment</Link>

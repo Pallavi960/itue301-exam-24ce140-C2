@@ -13,7 +13,7 @@ function MyAppointmentsPage() {
   const [cancellingAppointmentNo, setCancellingAppointmentNo] = useState('')
   const [cancelMessage, setCancelMessage] = useState('')
   const [cancelError, setCancelError] = useState('')
-  const { token, logout } = useAuth()
+  const { token, role, logout } = useAuth()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -30,6 +30,11 @@ function MyAppointmentsPage() {
           return
         }
 
+        if (requestError.status === 403 && role === 'doctor') {
+          navigate('/doctor', { replace: true })
+          return
+        }
+
         if (isMounted) {
           setError('Unable to load your appointments. Please try again.')
         }
@@ -43,7 +48,7 @@ function MyAppointmentsPage() {
     return () => {
       isMounted = false
     }
-  }, [token, logout, navigate])
+  }, [token, role, logout, navigate])
 
   async function handleCancel(appointmentNo) {
     if (cancellingAppointmentNo) return
